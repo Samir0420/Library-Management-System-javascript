@@ -505,6 +505,117 @@ class LibrarySystem {
             )
         };
     }
+
+    //Check whether a copy number is unique within a book title
+    //This will be specific to A3 as we don't want the copies to just be unique across the entire collection. We want it to be unique within each book title
+    isCopyNumberUnique(bookTitle, copyNumber) {
+
+        return !bookTitle.copies.some(copy =>
+            copy.copyNumber === copyNumber
+        );
+    }
+
+    //Determine whether a title can receive another physical copy
+    //Remember that the condition is that there should be no borrowers in queue for the book title
+    canAddCopyToTitle(bookTitle) {
+
+        return bookTitle.holdQueue.length === 0;
+    }
+
+    //Implement the full logic for adding a book to a book title
+    //Pass in the information about the book
+    addBook(title, author, copyNumber) {
+
+        //This task can only be done by a librarian so make sure that the current user is a librarian
+        if (this.currentUser === null ||
+            this.currentUser.role !== "librarian") {
+
+            return {
+                success: false,
+                message: "Librarian authentication required."
+            };
+        }
+
+        //If the title and author are not given as string or is empty, then notify user to pass in correct information
+        if (typeof title !== "string" ||
+            typeof author !== "string" ||
+            title.trim() === "" ||
+            author.trim() === "") {
+
+            return {
+                success: false,
+                message: "Title and author are required."
+            };
+        }
+
+        title = title.trim();
+        author = author.trim();
+
+        //Convert and validate the copyNumber passed in
+        const number = Number(copyNumber);
+
+        //Check if the copy number is a valid number (Cannot be negative) or non valid
+        if (!Number.isSafeInteger(number) || number <= 0) {
+
+            return {
+                success: false,
+                message: "Copy number must be a positive integer."
+            };
+        }
+
+        //Check whether the title already exists
+        const bookTitle = this.findBookTitle(title);
+
+        //Create the new physical copy
+        const newCopy = {
+            copyNumber: number,
+            status: "Available",
+            borrowedBy: null
+        };
+
+        //Case 1: The title already exists
+        if (bookTitle !== null) {
+
+            //Reject additions if there is an active hold queue
+            if (!this.canAddCopyToTitle(bookTitle)) {
+                return {
+                    success: false,
+                    message: "Cannot add a copy while the title has an active hold queue."
+                };
+            }
+
+            //Prevent duplicate copy numbers within the title
+            if (!this.isCopyNumberUnique(bookTitle, number)) {
+                return {
+                    success: false,
+                    message: "Copy number already exists for this title."
+                };
+            }
+
+            //Add another physical copy
+            bookTitle.copies.push(newCopy);
+
+        } 
+        
+        else {
+
+            //Case 2: Create a new book title
+            const newBookTitle = {
+                title: title,
+                author: author,
+                copies: [newCopy],
+                holdQueue: []
+            };
+
+            this.bookTitles.push(newBookTitle);
+        }
+
+        //Display the succesful message that a book was added
+        return {
+            success: true,
+            message: "Book copy added successfully."
+        };
+    }
 }
 
 module.exports = LibrarySystem;

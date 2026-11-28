@@ -150,3 +150,31 @@ button:disabled {
     color: #805b10;
     font-size: 14px;
 }
+
+#add-book-form {
+    max-width: 500px;
+}
+
+.copy-container {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 0;
+}
+
+.copy-container:not(:last-child) {
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.copy-container button {
+    background-color: #b42318;
+}
+
+.copy-container button:hover {
+    background-color: #912018;
+}
+
+#removal-catalog td {
+    vertical-align: top;
+}

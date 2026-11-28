@@ -553,6 +553,271 @@ async function returnBook(title) {
     showMessage(result.message, result.success);
 }
 
+// Display the selected operation
+function showOperation(operation) {
+
+    clearMessage();
+
+    operationContent.replaceChildren();
+
+    switch (operation) {
+
+        case "Borrow Book":
+            showBorrowPage();
+            break;
+
+        case "Return Book":
+            showReturnPage();
+            break;
+
+        case "Add Book":
+            showAddPage();
+            break;
+
+        case "Remove Book":
+            showRemovePage();
+            break;
+    }
+}
+
+// Display the librarian's add book form
+function showAddPage() {
+
+    operationContent.innerHTML = `
+
+        <h2>Add Book</h2>
+
+        <form id="add-book-form">
+
+            <label for="book-title">Book Title</label>
+
+            <input
+                type="text"
+                id="book-title"
+                data-cy="add-title"
+                required
+            >
+
+            <label for="book-author">Author</label>
+
+            <input
+                type="text"
+                id="book-author"
+                data-cy="add-author"
+                required
+            >
+
+            <label for="copy-number">Copy Number</label>
+
+            <input
+                type="number"
+                id="copy-number"
+                data-cy="add-copy-number"
+                min="1"
+                step="1"
+                required
+            >
+
+            <button
+                type="submit"
+                data-cy="add-book-submit">
+
+                Add Book
+
+            </button>
+
+        </form>
+    `;
+
+    const addBookForm = document.getElementById("add-book-form");
+
+    addBookForm.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        const title = document.getElementById("book-title").value;
+
+        const author = document.getElementById("book-author").value;
+
+        const copyNumber = document.getElementById("copy-number").value;
+
+        await addBook(title, author, copyNumber);
+    });
+}
+
+// Request to add a new book title or physical copy
+async function addBook(title, author, copyNumber) {
+
+    const result = await apiRequest(
+        "/api/librarian/books",
+        "POST",
+        {
+            title: title,
+            author: author,
+            copyNumber: Number(copyNumber)
+        }
+    );
+
+    if (result.success) {
+
+        document.getElementById("add-book-form").reset();
+    }
+
+    showMessage(result.message, result.success);
+}
+
+// Display all book titles and physical copies for the librarian
+async function showRemovePage() {
+
+    const result = await apiRequest("/api/librarian/catalog");
+
+    if (!result.success) {
+        showMessage(result.message, false);
+        return;
+    }
+
+    operationContent.replaceChildren();
+
+    // Page heading
+    const heading = document.createElement("h2");
+
+    heading.textContent = "Remove Book";
+
+    operationContent.appendChild(heading);
+
+    // Handle an empty library collection
+    if (result.books.length === 0) {
+
+        const emptyMessage = document.createElement("p");
+
+        emptyMessage.textContent = "No book titles are available.";
+
+        operationContent.appendChild(emptyMessage);
+
+        return;
+    }
+
+    // Create the table
+    const table = document.createElement("table");
+
+    table.setAttribute("data-cy", "removal-catalog");
+
+    const tableHead = document.createElement("thead");
+
+    tableHead.innerHTML = `
+        <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Number of Copies</th>
+            <th>Physical Copies</th>
+        </tr>
+    `;
+
+    table.appendChild(tableHead);
+
+    const tableBody = document.createElement("tbody");
+
+    // Create a row for each book title
+    for (const book of result.books) {
+
+        const key = bookKey(book.title);
+
+        const row = document.createElement("tr");
+
+        row.setAttribute("data-cy", `remove-row-${key}`);
+
+        // Display title, author and copy count
+        addTableCell(row, book.title, `remove-title-${key}`);
+
+        addTableCell(row, book.author);
+
+        addTableCell(
+            row,
+            book.copies.length,
+            `copy-count-${key}`
+        );
+
+        // Create a column containing all physical copies
+        const copiesCell = document.createElement("td");
+
+        for (const copy of book.copies) {
+
+            const copyContainer = document.createElement("div");
+
+            copyContainer.className = "copy-container";
+
+            copyContainer.setAttribute(
+                "data-cy",
+                `copy-${key}-${copy.copyNumber}`
+            );
+
+            // Display copy number
+            const copyLabel = document.createElement("span");
+
+            copyLabel.textContent = `Copy ${copy.copyNumber}`;
+
+            // Display physical copy status
+            const copyStatus = document.createElement("span");
+
+            copyStatus.textContent = copy.status;
+
+            copyStatus.setAttribute(
+                "data-cy",
+                `copy-status-${key}-${copy.copyNumber}`
+            );
+
+            copyStatus.className =
+                copy.status === "Available"
+                    ? "available"
+                    : "unavailable";
+
+            // Create the removal button
+            const removeButton = createActionButton(
+                "Remove",
+                `remove-${key}-${copy.copyNumber}`,
+                () => removeBookCopy(
+                    book.title,
+                    copy.copyNumber
+                )
+            );
+
+            copyContainer.appendChild(copyLabel);
+
+            copyContainer.appendChild(copyStatus);
+
+            copyContainer.appendChild(removeButton);
+
+            copiesCell.appendChild(copyContainer);
+        }
+
+        row.appendChild(copiesCell);
+
+        tableBody.appendChild(row);
+    }
+
+    table.appendChild(tableBody);
+
+    operationContent.appendChild(table);
+}
+
+// Request to remove a selected physical copy
+async function removeBookCopy(title, copyNumber) {
+
+    const result = await apiRequest(
+        "/api/librarian/books",
+        "DELETE",
+        {
+            title: title,
+            copyNumber: copyNumber
+        }
+    );
+
+    // Refresh the catalog after the removal attempt
+    await showRemovePage();
+
+    showMessage(result.message, result.success);
+}
+
 // Determine whether a user is already authenticated
 async function initializeApplication() {
 

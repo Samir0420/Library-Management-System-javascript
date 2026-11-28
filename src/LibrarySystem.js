@@ -616,6 +616,119 @@ class LibrarySystem {
             message: "Book copy added successfully."
         };
     }
+
+    //Get the catalog for all books that can be removed (Simialr to the one we did before)
+    //This time librarians will have this information about each indvidual copy
+    getRemovalCatalog() {
+
+        //Validate the current user and make sure it is a librarian (Only a librarian can remove books)
+        if (this.currentUser === null ||
+            this.currentUser.role !== "librarian") {
+
+            return {
+                success: false,
+                message: "Librarian authentication required."
+            };
+        }
+
+        //Get all the book details
+        const books = this.bookTitles.map(bookTitle => ({
+
+            title: bookTitle.title,
+
+            author: bookTitle.author,
+
+            copies: bookTitle.copies.map(copy => ({
+                copyNumber: copy.copyNumber,
+                status: copy.status
+            }))
+
+        }));
+
+        //Return the book catalog
+        return {
+            success: true,
+            books: books
+        };
+    }
+
+    // Allow an authenticated librarian to remove a physical copy of a book
+    removeBookCopy(title, copyNumber) {
+
+        //Validate that the current user exists and is a librarian 
+        if (this.currentUser === null ||
+            this.currentUser.role !== "librarian") {
+
+            return {
+                success: false,
+                message: "Librarian authentication required."
+            };
+        }
+
+        //Get the book title
+        const bookTitle = this.findBookTitle(title);
+
+        //Verify that the title exists
+        if (bookTitle === null) {
+            return {
+                success: false,
+                message: "Book title not found."
+            };
+        }
+
+        //Convert the copy number into a number
+        const number = Number(copyNumber);
+
+        //Locate the specific copy of the book title
+        const copyIndex = bookTitle.copies.findIndex(copy =>
+            copy.copyNumber === number
+        );
+
+        //Verify that the copy exists
+        if (copyIndex === -1) {
+            return {
+                success: false,
+                message: "Book copy not found."
+            };
+        }
+
+        //Store the selected copy
+        const selectedCopy = bookTitle.copies[copyIndex];
+
+        //A book cannot be removed if it has been checked out
+        if (selectedCopy.status !== "Available") {
+            return {
+                success: false,
+                message: "Cannot remove a checked-out book copy."
+            };
+        }
+
+        //A book cannot be removed if there are people waiting in the hold queue
+        if (bookTitle.holdQueue.length > 0) {
+            return {
+                success: false,
+                message: "Cannot remove a book copy while the title has an active hold queue."
+            };
+        }
+
+        //Remove the selected physical copy
+        bookTitle.copies.splice(copyIndex, 1);
+
+        //If there are no copies left after removal then remove the book title entirely 
+        if (bookTitle.copies.length === 0) {
+
+            this.bookTitles = this.bookTitles.filter(book =>
+                book !== bookTitle
+            );
+        }
+
+        //Return the message indicating a successful removal of the book
+        return {
+            success: true,
+            message: "Removal successful.",
+            remainingCopies: bookTitle.copies.length
+        };
+    }
 }
 
 module.exports = LibrarySystem;

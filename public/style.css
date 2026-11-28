@@ -101,3 +101,52 @@ button:hover {
 #operation-content {
     padding: 20px 0;
 }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th,
+td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+th {
+    background-color: #f1f5f9;
+}
+
+tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.available {
+    color: #176b35;
+    font-weight: bold;
+}
+
+.unavailable {
+    color: #b42318;
+    font-weight: bold;
+}
+
+.borrowed-count {
+    background-color: #f1f5f9;
+    padding: 12px;
+    border-radius: 5px;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+button:disabled {
+    background-color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.held-for-you {
+    color: #805b10;
+    font-size: 14px;
+}

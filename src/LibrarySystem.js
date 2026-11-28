@@ -136,6 +136,268 @@ class LibrarySystem {
             role: this.currentUser.role
         };
     }
+
+    //Find a book title by passing in the title to look for
+    findBookTitle(title) {
+        return this.bookTitles.find(book => book.title === title) || null;
+    }
+
+    //Create a getter to get an "Availble" copy for a given book title
+    getAvailableCopy(bookTitle) {
+
+        return bookTitle.copies.find(copy => copy.status === "Available") || null;
+    }
+
+    //Create a getter that returns the count of books borrowed by the current user
+    getBorrowedBookCount(username) {
+
+        //Create a variable to store the count
+        let count = 0;
+        
+        //Look through each book title
+        for (const bookTitle of this.bookTitles) {
+
+            //Look through each copy of the book title
+            for (const copy of bookTitle.copies) {
+                
+                //If the coopy is borrowed by the user -> Increase count
+                if (copy.borrowedBy === username) {
+                    count++;
+                }
+            }
+        }
+
+        //Return the final count
+        return count;
+    }
+
+    //Create a getter that checks the passed in book title and whether it is available to the passed in user
+    getAvailabilityForBorrower(bookTitle, username) {
+
+        //No physical copies are available
+        if (this.getAvailableCopy(bookTitle) === null) {
+            return "Unavailable";
+        }
+
+        //No borrowers are waiting in the hold queue -> book is Available
+        if (bookTitle.holdQueue.length === 0) {
+            return "Available";
+        }
+
+        //Check if they are the first in queue for the book -> Then book is Available
+        if (bookTitle.holdQueue[0] === username) {
+            return "Available";
+        }
+
+        //Else book is Unavailable
+        return "Unavailable";
+    }
+
+    //Create a function to check if a borrower is even elible to place a hold
+    canPlaceHold(bookTitle, username) {
+
+        //A hold cannot be placed if a physical copy is available
+        if (this.getAvailableCopy(bookTitle) !== null) {
+            return false;
+        }
+
+        //Cannot place hold if the user has already placed a hold and is in the queue
+        if (bookTitle.holdQueue.includes(username)) {
+            return false;
+        }
+
+        //Cannot place hold if the borrower already has that copy
+        const alreadyBorrowed = bookTitle.copies.some(copy =>
+            copy.borrowedBy === username
+        );
+
+        //Check of alreadyBorrowed is true (means has the book)
+        if (alreadyBorrowed) {
+            return false;
+        }
+
+        return true;
+    }
+
+    //Get the full collection of books for the borrower
+    //Will be used for our front end
+    getBorrowingCatalog() {
+
+        //Check if the current user is a borrower -> If not let user know they have to be a borrower
+        if (this.currentUser === null ||
+            this.currentUser.role !== "borrower") {
+
+            return {
+                success: false,
+                message: "Borrower authentication required."
+            };
+        }
+
+        //Get username
+        const username = this.currentUser.username;
+
+        //Get full catalog with info also saying which is availabe for the borrower and if they can place a hold
+        const books = this.bookTitles.map(bookTitle => ({
+
+            title: bookTitle.title,
+
+            author: bookTitle.author,
+
+            availability: this.getAvailabilityForBorrower(
+                bookTitle, username
+            ),
+
+            canPlaceHold: this.canPlaceHold(
+                bookTitle, username
+            ),
+
+            heldForYou:
+                bookTitle.holdQueue[0] === username &&
+                this.getAvailableCopy(bookTitle) !== null
+
+        }));
+
+        return {
+            success: true,
+            borrowedCount: this.getBorrowedBookCount(username),
+            books: books
+        };
+    }
+
+    //Implent the full logic to borrow a book
+    borrowBook(title) {
+
+        //Validate the current user's role and make sure they are a borrower
+        if (this.currentUser === null ||
+            this.currentUser.role !== "borrower") {
+
+            return {
+                success: false,
+                message: "Borrower authentication required."
+            };
+        }
+
+        //Store the username and bookTitle
+        const username = this.currentUser.username;
+        const bookTitle = this.findBookTitle(title);
+
+        //Validate the selected title and if it exists
+        if (bookTitle === null) {
+            return {
+                success: false,
+                message: "Book title not found."
+            };
+        }
+
+        //Verify availability for this borrower
+        if (this.getAvailabilityForBorrower(bookTitle, username)
+            !== "Available") {
+
+            return {
+                success: false,
+                message: "Book is unavailable.",
+                canPlaceHold: this.canPlaceHold(bookTitle, username)
+            };
+        }
+
+        //Verify the borrowing limit (Make sure they are not exceeding limit)
+        if (this.getBorrowedBookCount(username) >= 3) {
+            return {
+                success: false,
+                message: "Maximum borrowing limit of 3 books has been reached."
+            };
+        }
+
+        //Select an available physical copy
+        const availableCopy = this.getAvailableCopy(bookTitle);
+
+        //Record the borrowing transaction
+        this.borrowTransactions.push({
+            username: username,
+            title: bookTitle.title,
+            copyNumber: availableCopy.copyNumber
+        });
+
+        //Update the physical copy status
+        availableCopy.status = "Checked Out";
+        availableCopy.borrowedBy = username;
+
+        //Remove the borrower from the hold queue if necessary
+        if (bookTitle.holdQueue[0] === username) {
+            bookTitle.holdQueue.shift();
+        }
+
+        //return the final transaction message
+        return {
+            success: true,
+            message: "Borrowing successful.",
+            borrowedCount: this.getBorrowedBookCount(username)
+        };
+    }
+
+    //Implement the full logic and checks for when a borrower wants to place a hold
+    placeHold(title) {
+
+        //Make sure the current user logged in is a Borrower
+        if (this.currentUser === null ||
+            this.currentUser.role !== "borrower") {
+
+            return {
+                success: false,
+                message: "Borrower authentication required."
+            };
+        }
+
+        //Get username and book title details
+        const username = this.currentUser.username;
+        const bookTitle = this.findBookTitle(title);
+
+        //Check if book exists
+        if (bookTitle === null) {
+            return {
+                success: false,
+                message: "Book title not found."
+            };
+        }
+
+        //Check if the borrower is already on hold
+        if (bookTitle.holdQueue.includes(username)) {
+            return {
+                success: false,
+                message: "You already have a hold on this title."
+            };
+        }
+
+        //Create a variable to see if that book title has been borrowed by the borrower already
+        const alreadyBorrowed = bookTitle.copies.some(copy =>
+            copy.borrowedBy === username
+        );
+
+        //If borrowed already by user -> Let user know they have checked it out
+        if (alreadyBorrowed) {
+            return {
+                success: false,
+                message: "You already have this title checked out."
+            };
+        }
+
+        //I fa book copy is available, then the user cannot place a hold
+        if (!this.canPlaceHold(bookTitle, username)) {
+            return {
+                success: false,
+                message: "A hold cannot be placed while a copy is available."
+            };
+        }
+
+        //Add the borrower to the end of the queue
+        bookTitle.holdQueue.push(username);
+
+        //Give a confirmation that the book hold has been placed
+        return {
+            success: true,
+            message: "Hold placed successfully."
+        };
+    }
 }
 
 module.exports = LibrarySystem;

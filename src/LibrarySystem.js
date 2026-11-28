@@ -729,6 +729,28 @@ class LibrarySystem {
             remainingCopies: bookTitle.copies.length
         };
     }
+
+    //Once the user is done with their session, they need a way to log out to end their session
+    //Create the log out function to log user out
+    logout() {
+
+        //Verify that a user is currently logged in
+        if (this.currentUser === null) {
+            return {
+                success: false,
+                message: "No user is currently logged in."
+            };
+        }
+
+        //Clear the current user session
+        this.currentUser = null;
+
+        //Send out a message indicating the logout was successful
+        return {
+            success: true,
+            message: "Logout successful."
+        };
+    }
 }
 
 module.exports = LibrarySystem;

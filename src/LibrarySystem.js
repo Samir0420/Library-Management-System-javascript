@@ -398,6 +398,113 @@ class LibrarySystem {
             message: "Hold placed successfully."
         };
     }
+
+    //Pass in a username and get all borrowed books by that user
+    getBorrowedBooks(username) {
+
+        const borrowedBooks = [];
+
+        //Go through each book title
+        for (const bookTitle of this.bookTitles) {
+
+            //Go through each copy of the book title
+            for (const copy of bookTitle.copies) {
+
+                //If book is borrowed by user
+                if (copy.borrowedBy === username) {
+
+                    //Add book details to the borrowedBook list
+                    borrowedBooks.push({
+                        title: bookTitle.title,
+                        author: bookTitle.author
+                    });
+                }
+            }
+        }
+
+        return borrowedBooks;
+    }
+
+    //Get the catalog of all books that can be returned by the current borrower
+    getReturnCatalog() {
+
+        //Make sure the current user is a borrower
+        if (this.currentUser === null ||
+            this.currentUser.role !== "borrower") {
+
+            return {
+                success: false,
+                message: "Borrower authentication required."
+            };
+        }
+
+        //Get username and borrowedBooks by user details
+        const username = this.currentUser.username;
+
+        const borrowedBooks = this.getBorrowedBooks(username);
+
+        //Return final status including if book returend, the count of borrowed books, list of books that can be returned and the message
+        return {
+            success: true,
+            borrowedCount: this.getBorrowedBookCount(username),
+            books: borrowedBooks,
+            message: borrowedBooks.length === 0 ? "You currently have no books to return." : ""
+        };
+    }
+
+    //Implement the full process of returning a book (Similar to when we borrow the book)
+    returnBook(title) {
+
+        //Check if current user is a borrower -> If not notify a borrower needs to be logged in
+        if (this.currentUser === null ||
+            this.currentUser.role !== "borrower") {
+
+            return {
+                success: false,
+                message: "Borrower authentication required."
+            };
+        }
+
+        //Get the username and book title details
+        const username = this.currentUser.username;
+        const bookTitle = this.findBookTitle(title);
+
+        //Verify that the title exists
+        if (bookTitle === null) {
+            return {
+                success: false,
+                message: "Book title not found."
+            };
+        }
+
+        //Locate the physical copy borrowed by the current user
+        const borrowedCopy = bookTitle.copies.find(copy =>
+            copy.borrowedBy === username
+        );
+
+        //Verify that the borrower actually has borrowed this title
+        if (!borrowedCopy) {
+            return {
+                success: false,
+                message: "You have not borrowed this title."
+            };
+        }
+
+        //Update the physical copy
+        borrowedCopy.status = "Available";
+        borrowedCopy.borrowedBy = null;
+
+        //Return confirmation and updated borrowing information
+        return {
+            success: true,
+            message: "Return successful.",
+            borrowedCount: this.getBorrowedBookCount(username),
+            title: bookTitle.title,
+            availability: this.getAvailabilityForBorrower(
+                bookTitle, username
+            )
+        };
+    }
 }
 
 module.exports = LibrarySystem;

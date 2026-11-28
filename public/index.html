@@ -2,10 +2,81 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Library Management System</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
+
 <body>
-    <h1>Library Management System</h1>
-    <p>Welcome to the library.</p>
+
+    <header>
+        <h1>Library Management System</h1>
+    </header>
+
+    <main>
+
+        <!-- Success and error messages -->
+        <div id="message"
+             data-cy="message"
+             role="status"
+             hidden>
+        </div>
+
+        <!-- Login page -->
+        <section id="login-page" data-cy="login-page">
+
+            <h2>User Login</h2>
+
+            <form id="login-form">
+
+                <label for="username">Username</label>
+
+                <input
+                    type="text"
+                    id="username"
+                    data-cy="login-username"
+                    required
+                >
+
+                <label for="password">Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    data-cy="login-password"
+                    required
+                >
+
+                <button type="submit" data-cy="login-button">
+                    Log In
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- User dashboard -->
+        <section id="dashboard" data-cy="dashboard" hidden>
+
+            <h2 id="welcome-message"></h2>
+
+            <p id="user-role" data-cy="user-role"></p>
+
+            <!-- Hold notifications -->
+            <div id="notifications" hidden></div>
+
+            <!-- Role-specific operations -->
+            <nav id="operations" data-cy="operations"></nav>
+
+            <!-- Selected operation content -->
+            <section id="operation-content"></section>
+
+        </section>
+
+    </main>
+
 </body>
 </html>

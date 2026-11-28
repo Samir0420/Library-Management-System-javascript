@@ -175,6 +175,6 @@ button:disabled {
     background-color: #912018;
 }
 
-#removal-catalog td {
+[data-cy="removal-catalog"] td {
     vertical-align: top;
 }

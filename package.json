@@ -1,0 +1,27 @@
+{
+  "name": "a3-patel-samir-101265943",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+  "start": "node server.js",
+  "cypress:run": "cypress run --browser chrome"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/COMP4004-Fall-2026/A3-Patel-Samir-101265943.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/COMP4004-Fall-2026/A3-Patel-Samir-101265943/issues"
+  },
+  "homepage": "https://github.com/COMP4004-Fall-2026/A3-Patel-Samir-101265943#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "cypress": "^15.21.2"
+  }
+}

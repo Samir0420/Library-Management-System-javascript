@@ -665,4 +665,219 @@ describe("Library Management System acceptance tests", () => {
         cy.get('[data-cy="login-page"]')
             .should("be.visible");
     });
+
+    //DO CYPRESS TESTING FOR UC-05. FOLLOW LEC 16 AND HOW TO SET UP TESTS
+    it("Scenario 5: UC-05 Librarian Remove Book", () => {
+
+        cy.visit("/");
+
+
+        //Step 1: Borrower1 borrows The Hobbit
+        login("Samir", "sam.123");
+
+        //Click Borrow Book -> Click Borrow for The Hobbit
+        cy.get('[data-cy="borrow-book"]').click();
+        cy.get('[data-cy="borrow-the-hobbit"]').click();
+
+        //Once borrowed the message should match and give a succesful transaction
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Borrowing successful.");
+
+        //Borrower1 logs out and the login page becomes visible again
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        //Step 2: Librarian1 attempts to remove a checked-out copy
+        login("Ruth", "keep!quiet");
+
+        //Click remove Book field -> Make sure the catalog of books to remove is visible
+        cy.get('[data-cy="remove-book"]').click();
+        cy.get('[data-cy="removal-catalog"]')
+            .should("be.visible");
+
+        //Verify The Hobbit is listed in the removal catalog
+        cy.get('[data-cy="remove-title-the-hobbit"]')
+            .should("be.visible")
+            .and("have.text", "The Hobbit");
+
+        //The physical copy of The Hobbit is displayed
+        cy.get('[data-cy="copy-the-hobbit-16"]')
+            .should("be.visible")
+            .and("contain.text", "Copy 16");
+
+        //The selected physical copy is checked out
+        cy.get('[data-cy="copy-status-the-hobbit-16"]')
+            .should("have.text", "Checked Out");
+
+        cy.get('[data-cy="remove-the-hobbit-16"]').click();
+
+        //The system rejects removal of a checked-out copy and displays the appropriate error message
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Cannot remove a checked-out book copy.");
+
+        //The rejected removal does not delete the copy
+        cy.get('[data-cy="copy-the-hobbit-16"]')
+            .should("be.visible");
+
+
+        //Step 3: Librarian1 removes the only copy of Title C (The Picture of Dorian Gray)
+        cy.get('[data-cy="remove-the-picture-of-dorian-gray-3"]').click();
+
+        //The system confirms successful removal and the removal message matches
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Removal successful.");
+
+        //Removing the final physical copy removes the entire title from the collection. Make sure it is not un the catalog anymore
+        cy.get('[data-cy="remove-row-the-picture-of-dorian-gray"]')
+            .should("not.exist");
+
+
+        //Step 4: Librarian1 adds and removes a copy of Title E
+        cy.get('[data-cy="add-book"]').click();
+
+        cy.get('[data-cy="add-title"]').type("Dungeon Crawler Carl");
+
+        cy.get('[data-cy="add-author"]').type("Matt Dinniman");
+
+        cy.get('[data-cy="add-copy-number"]').type("2");
+
+        cy.get('[data-cy="add-book-submit"]').click();
+
+        //Verify the new copy was successfully added
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Book copy added successfully.");
+
+        //Click Remove Book -> Through the list berify that the book has two copies now
+        cy.get('[data-cy="remove-book"]').click();
+        cy.get('[data-cy="copy-count-dungeon-crawler-carl"]')
+            .should("have.text", "2");
+
+        cy.get('[data-cy="remove-dungeon-crawler-carl-2"]').click();
+
+        //The system confirms successful removal of the additional physical copy
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Removal successful.");
+
+        //Verify the book title is still visible in the list
+        cy.get('[data-cy="remove-title-dungeon-crawler-carl"]')
+            .should("be.visible")
+            .and("have.text", "Dungeon Crawler Carl");
+
+        //Removing one of two copies leaves one remaining copy
+        cy.get('[data-cy="copy-count-dungeon-crawler-carl"]')
+            .should("have.text", "1");
+
+        //The original physical copy remains in the collection
+        cy.get('[data-cy="copy-dungeon-crawler-carl-5"]')
+            .should("be.visible");
+
+        //The removed physical copy is no longer listed
+        cy.get('[data-cy="copy-dungeon-crawler-carl-2"]')
+            .should("not.exist");
+
+        //The Librarian1 logs out
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        // STEP 5: Borrower2 verifies the updated collection and places a hold
+        login("Ben", "booklover23");
+
+        //The borrowing catalog has been displayed after clicking Borrow Book and viewing the catalog
+        cy.get('[data-cy="borrow-book"]').click();
+        cy.get('[data-cy="borrowing-catalog"]')
+            .should("be.visible");
+
+        // Verifies Step 5: Title C is no longer listed in the borrowing catalog
+        cy.get('[data-cy="book-the-picture-of-dorian-gray"]')
+            .should("not.exist");
+
+        //Title E remains available to borrowers because its original physical copy was not removed.
+        cy.get('[data-cy="status-dungeon-crawler-carl"]')
+            .should("have.text", "Available");
+
+        //The borrower places a hold on The Hobbit as it has already been checked out
+        cy.get('[data-cy="hold-the-hobbit"]').click();
+
+        //Borrower2 successfully places a hold on The Hobbit and message is validated
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Hold placed successfully.");
+
+        //Borrower logs out
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        //Step 6: Borrower3 places a hold on The Hobbit
+        login("Tim", "i_liketoRead47");
+
+        cy.get('[data-cy="borrow-book"]').click();
+        cy.get('[data-cy="hold-the-hobbit"]').click();
+
+        //Borrower3 successfully joins the hold queue and hold message os validated
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Hold placed successfully.");
+
+        //Borrower3 logs out
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        //Step 7: Borrower1 returns The Hobbit
+
+        login("Samir", "sam.123");
+
+        //Brrower clicks Return Book and finds the Hobbit and clicks return for it
+        cy.get('[data-cy="return-book"]').click();
+        cy.get('[data-cy="return-the-hobbit"]').click();
+
+        //Borrower1 successfully returns The Hobbit and message is validated
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Return successful.");
+
+        //Borrower1 logs out
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        //Step 8: Librarian1 attempts to remove a copy with an active hold queue
+
+        login("Ruth", "keep!quiet");
+
+        cy.get('[data-cy="remove-book"]').click();
+
+        //The physical copy is now available because Borrower1 successfully returned it
+        cy.get('[data-cy="copy-status-the-hobbit-16"]')
+            .should("have.text", "Available");
+
+        //Click remove for The Hobbit -> Should fail as there is an active hold queue -> Display/validate the message
+        cy.get('[data-cy="remove-the-hobbit-16"]').click();
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Cannot remove a book copy while the title has an active hold queue.");
+
+        //The rejected removal leaves the physical copy in the library collection
+        cy.get('[data-cy="copy-the-hobbit-16"]')
+            .should("be.visible");
+
+        //Librarian1 logs out
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+    });
 });

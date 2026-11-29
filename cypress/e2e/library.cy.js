@@ -515,6 +515,154 @@ describe("Library Management System acceptance tests", () => {
         cy.get('[data-cy="logout"]').click();
         cy.get('[data-cy="login-page"]')
             .should("be.visible");
+    });
 
+    //DO CYPRESS TESTING FOR UC-04. FOLLOW LEC 16 AND HOW TO SET UP TESTS
+    it("Scenario 4: UC-04 Librarian Add Book", () => {
+
+        cy.visit("/");
+
+
+        //Step 1: Librarian1 adds a new title (Sam I Am) with copy number 1
+        login("Ruth", "keep!quiet");
+
+        cy.get('[data-cy="add-book"]').click();
+
+        cy.get('[data-cy="add-title"]').type("Sam I Am");
+
+        cy.get('[data-cy="add-author"]').type("Dr. Seuss");
+
+        cy.get('[data-cy="add-copy-number"]').type("1");
+
+        cy.get('[data-cy="add-book-submit"]').click();
+
+        //Verify the book was successfully added and the message matches
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Book copy added successfully.");
+
+        //Librarian1 logs out and the hime page is shown
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        //Step 2: Borrower1 borrows Sam I Am
+        login("Samir", "sam.123");
+
+        //When clicked borrow book -> The new title is visible
+        cy.get('[data-cy="borrow-book"]').click();
+        cy.get('[data-cy="title-sam-i-am"]')
+            .should("be.visible")
+            .and("have.text", "Sam I Am");
+
+        //Verify the status of the title says Available
+        cy.get('[data-cy="status-sam-i-am"]')
+            .should("have.text", "Available");
+
+        //Borrower1 borrows the book and a successful message is displayed and the text matches with what is expected
+        cy.get('[data-cy="borrow-sam-i-am"]').click();
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Borrowing successful.");
+
+        //Verify after borrowing the status shows Unavailable
+        cy.get('[data-cy="status-sam-i-am"]')
+            .should("have.text", "Unavailable");
+
+        //Borrower1 logs out
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        //Step 3: Librarian2 adds another copy of Sam I Am
+
+        login("Rachael", "bestLibrarianEver_");
+
+        cy.get('[data-cy="add-book"]').click();
+
+        cy.get('[data-cy="add-title"]').type("Sam I Am");
+
+        cy.get('[data-cy="add-author"]').type("Dr. Seuss");
+
+        cy.get('[data-cy="add-copy-number"]').type("2");
+
+        cy.get('[data-cy="add-book-submit"]').click();
+
+        //Verify the book copy was successfully added for Sam I Am
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Book copy added successfully.");
+
+        //Librarian2 logs out and we return to the login page
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        //Step 4: Borrower2 borrows the second copy of Sam I Am
+        login("Ben", "booklover23");
+
+        //Borrower2 clicks Borrow Book field and checks to see that the status for new copy is Available
+        cy.get('[data-cy="borrow-book"]').click();
+        cy.get('[data-cy="status-sam-i-am"]')
+            .should("have.text", "Available");
+
+        //Borrower2 borrows Sam I Am and then validate the transaction was complete and the message shows
+        cy.get('[data-cy="borrow-sam-i-am"]').click();
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Borrowing successful.");
+
+        //Borrower2 logs out
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        //Step 5: Borrower3 puts a hold on Sam I Am as both copies have been borrowed
+        login("Tim", "i_liketoRead47");
+
+        //Click Borrow Book field and cerify that status is Unavailable as both book copies are borrowed
+        cy.get('[data-cy="borrow-book"]').click();
+        cy.get('[data-cy="status-sam-i-am"]')
+            .should("have.text", "Unavailable");
+
+        //Borrower3 places a hold on Sam I Am and the message is displayed for a sucessful hold
+        cy.get('[data-cy="hold-sam-i-am"]').click();
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Hold placed successfully.");
+
+        //Borrower3 logs out
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        //Step 6: Librarian1 attempts to add copy number 3
+
+        login("Ruth", "keep!quiet");
+
+        cy.get('[data-cy="add-book"]').click();
+
+        cy.get('[data-cy="add-title"]').type("Sam I Am");
+
+        cy.get('[data-cy="add-author"]').type("Dr. Seuss");
+
+        cy.get('[data-cy="add-copy-number"]').type("3");
+
+        cy.get('[data-cy="add-book-submit"]').click();
+
+        //The system will display an error message as a copy cannot be added when there is a hold queue
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Cannot add a copy while the title has an active hold queue.");
+
+        //Librarian1 logs out
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
     });
 });

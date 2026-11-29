@@ -25,7 +25,7 @@ function createInitialData() {
         ["Piranesi", "Susanna Clarke", 6],
         ["Project Hail Mary", "Andy Weir", 7],
         ["The Seven Year Slip", "Ashley Poston", 8],
-        ["Red Rising (Red Rising Saga, #1", "Pierce Brown", 9],
+        ["Red Rising (Red Rising Saga, #1)", "Pierce Brown", 9],
         ["The Great Gatsby", "F. Scott Fitzgerald", 10],
         ["Funny Story", "Emily Henry", 11],
         ["The Silent Patient", "Alex Michaelides", 12],

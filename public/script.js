@@ -213,7 +213,12 @@ async function logout() {
     }
 }
 
-// Convert a book title into a stable identifier
+//This function is very important
+//Will be used during out Cypress testing
+//Anytime we want to identify a book, a key will be created for it
+//Eg: Dungeon Crawler Carl -> Key: dungeon-crawler-carl
+//This key will be used when we do data-cy
+//This will also be used by the showBorrowPage() and showReturnPage() functions
 function bookKey(title) {
 
     return title

@@ -291,4 +291,230 @@ describe("Library Management System acceptance tests", () => {
         cy.get('[data-cy="login-page"]')
             .should("be.visible");
     });
+
+    //DO CYPRESS TESTING FOR UC-03. FOLLOW LEC 16 ON HOW TO SET UP TESTS
+    it("Scenario 3: UC-03 Return Book", () => {
+
+        cy.visit("/");
+
+
+        //Step 1: Borrower1 attempts to return a book when no books have been borrowed
+        login("Samir", "sam.123");
+
+        //Click return boon -> Check that the message is visible and the text matches
+        cy.get('[data-cy="return-book"]').click();
+        cy.get('[data-cy="no-borrowed-books"]')
+            .should("be.visible")
+            .and("have.text", "You currently have no books to return.");
+
+        //Confirm that Borrower1 initially has zero borrowed books
+        cy.get('[data-cy="borrowed-count"]')
+            .should("have.text", "Borrowed books: 0 / 3");
+
+
+        //Step 2: Borrower1 borrows The Hobbit and Title C (The Picture of Dorian Gray)
+        cy.get('[data-cy="borrow-book"]').click();
+
+        //Borrow the hobbit -> Confirm it becomes Unavailble
+        cy.get('[data-cy="borrow-the-hobbit"]').click();
+        cy.get('[data-cy="status-the-hobbit"]')
+            .should("have.text", "Unavailable");
+
+        //Borroe Title C -> Confirm it becomes unavailable
+        cy.get('[data-cy="borrow-the-picture-of-dorian-gray"]').click();
+        cy.get('[data-cy="status-the-picture-of-dorian-gray"]')
+            .should("have.text", "Unavailable");
+
+        //Verify that the Borrower1 Borrow count has increased to 2
+        cy.get('[data-cy="borrowed-count"]')
+            .should("have.text", "Borrowed books: 2 / 3");
+
+        //Borrower1 logs out and the ligin page is visible
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        //Step 3: Borrower2 places a hold on The Hobbit
+        login("Ben", "booklover23");
+
+        cy.get('[data-cy="borrow-book"]').click();
+
+        //Click on the hold field for The Hobbit -> Confirm text displays
+        cy.get('[data-cy="hold-the-hobbit"]').click();
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Hold placed successfully.");
+
+        //Borrower2 logs out and the main login oage becomes visible    
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        //Step 4: Borrower3 places a hold on The Hobbit
+        login("Tim", "i_liketoRead47");
+
+        cy.get('[data-cy="borrow-book"]').click();
+
+        //Click on the hold field for The Hobbit -> Confirm text displays
+        cy.get('[data-cy="hold-the-hobbit"]').click();
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Hold placed successfully.");
+
+        //Borrower3 logs out and the main login oage becomes visible
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        //Step 5: Borrower1 returns Title C
+        login("Samir", "sam.123");
+
+        cy.get('[data-cy="return-book"]').click();
+
+        //Make sure The Hobbit is available in the return book list
+        cy.get('[data-cy="return-row-the-hobbit"]')
+            .should("be.visible")
+            .and("contain.text", "The Hobbit");
+
+        //Make sure Title C (The Picture of Dorian Gray) is available in the return book list
+        cy.get('[data-cy="return-row-the-picture-of-dorian-gray"]')
+            .should("be.visible")
+            .and("contain.text", "The Picture of Dorian Gray");
+
+        //Click the return field for Title C
+        cy.get('[data-cy="return-the-picture-of-dorian-gray"]').click();
+
+        //Verify the borrow count has decreased by 1
+        cy.get('[data-cy="borrowed-count"]')
+            .should("have.text", "Borrowed books: 1 / 3");
+
+        //Make sure a message for successful return is displayed
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Return successful.");
+
+        //Title C becomes available after being returned
+        cy.get('[data-cy="returned-status"]')
+            .should("be.visible")
+            .and("have.text", "The Picture of Dorian Gray: Available");
+
+        //Title C is no longer listed when you click Return Book
+        cy.get('[data-cy="return-row-the-picture-of-dorian-gray"]')
+            .should("not.exist");
+
+
+        //Step 6: Borrower1 returns The Hobbit
+        cy.get('[data-cy="return-the-hobbit"]').click();
+
+        //Make sure the count decreases again by 1
+        cy.get('[data-cy="borrowed-count"]')
+            .should("have.text", "Borrowed books: 0 / 3");
+
+        //Make sure a message for successful return is displayed
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Return successful.");
+
+        //Borrower1 should logout and the main login page should be displayed
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        // STEP 7: Borrower3 logs in before Borrower2 (No hold notification should be displayed)
+        login("Tim", "i_liketoRead47");
+
+        cy.get('[data-cy="dashboard"]')
+            .should("be.visible");
+
+        //Borrower3 receives no notification because Borrower2 is first in the hold queue
+        cy.get('[data-cy="notification"]')
+            .should("not.exist");
+
+        //When Borrower3 clicks Borrow Book,the list shoukd still show that The Hobbit is unavailable    
+        cy.get('[data-cy="borrow-book"]').click();
+        cy.get('[data-cy="status-the-hobbit"]')
+            .should("have.text", "Unavailable");
+
+        
+        cy.get('[data-cy="borrow-the-hobbit"]')
+            .should("not.exist");
+
+        //Borrower3 logs out and the main login page is displayed
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        //Step 8: Borrower2 receives a notification and borrows The Hobbit
+        login("Ben", "booklover23");
+
+        //Verify that a notification is visible for Borrower2 (As first in queue). Text should match
+        cy.get('[data-cy="notification"]')
+            .should("be.visible")
+            .and("have.text", "Your held book, The Hobbit, is now available.");
+
+        //For Borrower2 specifically, when you click Borrow Book -> The status for the book should be Available
+        cy.get('[data-cy="borrow-book"]').click();
+        cy.get('[data-cy="status-the-hobbit"]')
+            .should("have.text", "Available");
+
+        //Borrower2 successully borrows The Hobbit and a display message is viisble and the text matches
+        cy.get('[data-cy="borrow-the-hobbit"]').click();
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Borrowing successful.");
+
+        //Borrower2 logs out and the login page becomes visible    
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        //Step 9: Borrower2 logs in again and returns The Hobbit
+        login("Ben", "booklover23");
+
+        //Click Return book field -> Click Return on The Hobbit
+        cy.get('[data-cy="return-book"]').click();
+        cy.get('[data-cy="return-the-hobbit"]').click();
+
+        //Verify that the message for a successful return is displayed and matches
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Return successful.");
+
+        //Borrower2 logs out after return
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+
+        //Step 10: Borrower3 receives a notification and borrows The Hobbit (Similar process to what Borrower 2 recieves)
+        login("Tim", "i_liketoRead47");
+
+        //Verify the notification is visible and matches what is expected
+        cy.get('[data-cy="notification"]')
+            .should("be.visible")
+            .and("have.text", "Your held book, The Hobbit, is now available.");
+
+        //Borrower3 clicks Borrow Book and sees that The Hobbit is Available
+        cy.get('[data-cy="borrow-book"]').click();
+        cy.get('[data-cy="status-the-hobbit"]')
+            .should("have.text", "Available");
+
+        //The borrower clicks "Borrow" on The Hobbit and a message for successful borrowing is displayed
+        cy.get('[data-cy="borrow-the-hobbit"]').click();
+        cy.get('[data-cy="message"]')
+            .should("be.visible")
+            .and("have.text", "Borrowing successful.");
+
+        //Borrowr logs out and the main login page is shown
+        cy.get('[data-cy="logout"]').click();
+        cy.get('[data-cy="login-page"]')
+            .should("be.visible");
+
+    });
 });

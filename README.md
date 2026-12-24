@@ -132,6 +132,4 @@ npx cypress open
 
 This is a local demonstration application with in-memory data and a simplified single-user session. Its predefined credentials and reset functionality are intended for local development and testing, not production use.
 
-AI assistance was used for the Java-to-JavaScript adaptation, API and UI implementation, and troubleshooting. The Cypress tests were authored independently.
-
 **Developed by [Samir Patel](https://github.com/Samir0420).**

@@ -1,103 +1,137 @@
-# Library Management System — Assignment 3
+# Library Management System — JavaScript
 
-**Course:** COMP 4004 — Software Quality Assurance  
-**Student:** Samir Patel  
-**Student Number:** 101265943
+A full-stack web application that simulates library operations, including book borrowing, returns, reservations, and inventory management. It combines a browser-based interface with a Node.js and Express backend and automated end-to-end testing.
+
+**JavaScript · HTML · CSS · Node.js · Express 5 · Cypress 15**
 
 ## Project Overview
-This is Assignment 3 of COMP 4004 where we make a web application
-for our Library Management System. The application is developed
-using JavaScript, HTML, CSS, Node.js, Express. We do Acceptance Testing scenarios using Cypress
 
-## Setup
+The goal of this project is to demonstrate the transition from a standalone, object-oriented domain model to a functional web application. The core library business logic was adapted from an original Java implementation into JavaScript, exposed through a REST API, and connected to a browser-based interface.
 
-Required technologies:
+The project emphasizes separation of concerns, validation of business rules, and automated verification of user workflows.
 
-- Node.js 22.x (22.23.5 or later)
+## Related Repository
+
+**[Library Management System — Java (Original Business Logic)](https://github.com/Samir0420/Library-Management-System-java)**
+
+Visit the Java repository to explore the original domain classes, object-oriented design, console application, and JUnit tests underpinning the web implementation.
+
+| Implementation | Focus |
+| --- | --- |
+| [Java](https://github.com/Samir0420/Library-Management-System-java) | Object-oriented domain model, business rules, console application, unit and acceptance testing |
+| JavaScript (this repository) | Web interface, JavaScript implementation of the business logic, REST API, browser-based acceptance testing |
+
+Both implementations run independently. This web application does not require a running Java backend.
+
+## Features
+
+### Borrower
+- Log in and log out through a role-specific interface.
+- Browse books and view their availability.
+- Borrow and return books, with a maximum of three active loans.
+- Place holds on unavailable books and view hold-availability notifications.
+- View borrowing confirmations and current loans.
+
+### Librarian
+- Add new book titles and physical copies.
+- View the book inventory and individual copy statuses.
+- Remove eligible book copies.
+- Enforce validation rules for copy numbers, checked-out books, and active holds.
+
+## Architecture
+
+The application separates its browser interface, API, and business logic:
+
+```text
+Browser (HTML, CSS, JavaScript)
+             │
+             ▼
+Express REST API (server.js)
+             │
+             ▼
+LibrarySystem.js (business rules)
+             │
+             ▼
+initialData.js (in-memory demo data)
+```
+
+| Path | Purpose |
+| --- | --- |
+| `public/` | Browser interface: HTML, CSS, and client-side JavaScript. |
+| `src/LibrarySystem.js` | Core library operations, role checks, and business rules. |
+| `src/initialData.js` | Predefined demonstration users and book catalog. |
+| `server.js` | Express server and REST API routes. |
+| `cypress/e2e/` | Automated browser-based acceptance tests. |
+| `package.json` | Dependencies and application/test scripts. |
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 22.x
 - npm
-- Google Chrome
-- Express 5
-- Cypress 15
+- Git
+- Google Chrome (required by the configured Cypress test command)
 
-Install the required dependencies:
+### Run the application
 
-    npm install (Will automatically install from existing package.json)
+Clone the repository and install its dependencies:
 
-## Running the Application
+```bash
+git clone https://github.com/Samir0420/Library-Management-System-javascript.git
+cd Library-Management-System-javascript
+npm install
+```
 
 Start the Express server:
 
-    npm start
+```bash
+npm start
+```
 
-Open Google Chrome and navigate to:
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-http://localhost:3000
+The project includes a predefined catalog of 20 book titles and demonstration borrower and librarian accounts. Refer to [`src/initialData.js`](src/initialData.js) for the local demo login details.
 
-## Running the Acceptance Tests
+No Java installation, external database, or API keys are required.
 
-Ensure that the Express server is running.
+## Automated End-to-End Testing
 
-Open a **second terminal** and execute:
+The Cypress acceptance suite interacts with the web application through its browser interface to verify key user workflows:
 
-    npm run cypress:run
+- User login
+- Book borrowing
+- Book returns
+- Librarian book additions
+- Librarian book removals
 
-The Cypress acceptance test suite contains five scenarios:
+The application provides a reset mechanism that restores the initial library state between test scenarios.
 
-1. UC-01 User Login
-2. UC-02 Borrow Book
-3. UC-03 Return Book
-4. UC-04 Librarian Add Book
-5. UC-05 Librarian Remove Book
+With the Express server running, open a second terminal in the repository and execute:
 
-Each scenario starts with the library restored to its initial state
-and interacts with the application through its web interface.
+```bash
+npm run cypress:run
+```
 
-## Initial Data
+To explore the tests interactively, use:
 
-### User Accounts
+```bash
+npx cypress open
+```
 
-| Username | Password | Role |
-|----------|----------|------|
-| Samir | sam.123 | Borrower |
-| Ben | booklover23 | Borrower |
-| Tim | i_liketoRead47 | Borrower |
-| Pam | hardcoverLover | Borrower |
-| Mort | ineedsome@coffee | Borrower |
-| Ruth | keep!quiet | Librarian |
-| Rachael | bestLibrarianEver_ | Librarian |
+## Skills & Practices Developed
 
-### Initial Book Collection
+- Full-stack development with JavaScript, Node.js, and Express.
+- REST API design and frontend-to-backend integration.
+- Translation of object-oriented business logic between Java and JavaScript.
+- Role-based workflows, input validation, and in-memory state management.
+- End-to-end acceptance testing with Cypress and repeatable test setup.
+- Debugging, incremental development, refactoring, and version control with Git.
 
-Each title initially has one available physical copy.
+## Scope & Development Notes
 
-| Title | Author | Copy Number |
-|-------|--------|-------------|
-| A Game of Thrones (A Song of Ice and Fire, #1) | George R.R. Martin | 1 |
-| The Secret History | Donna Tartt | 2 |
-| The Picture of Dorian Gray | Oscar Wilde | 3 |
-| 1984 | George Orwell | 4 |
-| Dungeon Crawler Carl | Matt Dinniman | 5 |
-| Piranesi | Susanna Clarke | 6 |
-| Project Hail Mary | Andy Weir | 7 |
-| The Seven Year Slip | Ashley Poston | 8 |
-| Red Rising (Red Rising Saga, #1) | Pierce Brown | 9 |
-| The Great Gatsby | F. Scott Fitzgerald | 10 |
-| Funny Story | Emily Henry | 11 |
-| The Silent Patient | Alex Michaelides | 12 |
-| Gone Girl | Gillian Flynn | 13 |
-| And Then There Were None | Agatha Christie | 14 |
-| Recursion | Blake Crouch | 15 |
-| The Hobbit | J. R. R. Tolkien | 16 |
-| 11/22/63 | Stephen King | 17 |
-| Verity | Colleen Hoover | 18 |
-| Frankenstein | Mary Shelly | 19 |
-| The Brothers Karamazov | Fyodor Dostoevsky | 20 |
+This is a local demonstration application with in-memory data and a simplified single-user session. Its predefined credentials and reset functionality are intended for local development and testing, not production use.
 
-## AI Usage
+AI assistance was used for the Java-to-JavaScript adaptation, API and UI implementation, and troubleshooting. The Cypress tests were authored independently.
 
-ChatGPT was used to assist with writing the
-existing Java business logic into JavaScript, developing the Express
-REST API, implementing the web interface, and troubleshooting any issues
-
-I did not use AI for the Cypress tests. Cypress testing was all written
-while referring to the Week 10 - Lecture 16 Cypress UI Testing slides
+**Developed by [Samir Patel](https://github.com/Samir0420).**
